@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoMove - SENAI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { display: flex; min-height: 100vh; background-color: #E0E0E0; color: #333333; }
+
+    /* SIDEBAR (ESQUERDA) */
+    .sidebar {
+      width: 260px;
+      background-color: #333333;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .sidebar-top { padding: 25px 15px; text-align: center; }
+
+    .logo-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background-color: #555555;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    /* QUADRO DE ESTATÍSTICAS DA EMPRESA */
+    .stats-box {
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      border-top: 1px solid #444444;
+      border-bottom: 1px solid #444444;
+      margin-bottom: 25px;
+    }
+    .stat-val { font-size: 20px; font-weight: bold; color: #FFFFFF; }
+    .stat-lbl { font-size: 10px; color: #AAAAAA; margin-top: 2px; }
+
+    /* BOTÃO ATIVIDADE */
+    .btn-atividade {
+      width: 100%;
+      padding: 12px;
+      background-color: #483DAD;
+      color: #FFFFFF;
+      border: none;
+      text-align: left;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 4px;
+    }
+    .btn-atividade:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background-color: transparent;
+      border: 1px solid #FFFFFF;
+    }
+
+    /* RODAPÉ SIDEBAR */
+    .sidebar-bottom {
+      background-color: #222222;
+      padding: 15px;
+      text-align: center;
+    }
+    .footer-title { font-weight: bold; font-size: 14px; margin-bottom: 6px; color: #FFFFFF; }
+    .social-links { display: flex; justify-content: center; gap: 15px; font-size: 11px; color: #CCCCCC; margin-bottom: 6px; }
+    .copyright { font-size: 10px; color: #888888; }
+
+    /* ÁREA PRINCIPAL (DIREITA) */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #E0E0E0;
+    }
+
+    .header-bar {
+      background-color: #CCCCCC;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn-login-header {
+      background-color: #333333;
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter-bar {
+      background-color: #333333;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      padding: 8px 0;
+    }
+    .filter-btn {
+      background: none;
+      border: none;
+      color: #CCCCCC;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      color: #FFFFFF;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    .content-container {
+      padding: 20px;
+      max-width: 750px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* FORMULÁRIO CRIE SUA ATIVIDADE */
+    .form-activity-box {
+      background-color: #FFFFFF;
+      border: 1px solid #CCCCCC;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+      display: none;
+    }
+    .form-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #333333;
+    }
+    .form-grid { display: flex; gap: 15px; margin-bottom: 12px; }
+    .form-group { flex: 1; display: flex; flex-direction: column; }
+    .form-group label { font-size: 11px; color: #555555; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      padding: 8px;
+      border: 1px solid #CCCCCC;
+      background-color: #FFFFFF;
+      font-size: 12px;
+      border-radius: 3px;
+    }
+    .form-group input.error, .form-group select.error { border-color: #DC2626 !important; }
+    .error-msg { color: #DC2626; font-size: 10px; display: none; margin-top: 2px; }
+
+    .btn-create {
+      background-color: #333333;
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 18px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    /* CARDS DE ATIVIDADE */
+    .feed-list { display: flex; flex-direction: column; gap: 12px; }
+    
+    .activity-card {
+      background-color: #FFFFFF;
+      border: 1px solid #CCCCCC;
+      padding: 12px 15px;
+      position: relative;
+      border-radius: 4px;
+    }
+    .card-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: #333333;
+      margin-bottom: 10px;
+      text-transform: capitalize;
+    }
+    .card-date {
+      position: absolute;
+      right: 15px;
+      top: 12px;
+      font-size: 11px;
+      color: #666666;
+    }
+
+    .card-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .user-info { display: flex; align-items: center; gap: 8px; width: 120px; }
+    .user-avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background-color: #888888;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #FFFFFF;
+    }
+    .user-name { font-size: 12px; font-weight: bold; color: #333; }
+
+    .activity-metrics { display: flex; gap: 25px; text-align: center; }
+    .metric-val { font-size: 13px; font-weight: bold; color: #333333; }
+    .metric-lbl { font-size: 10px; color: #777777; }
+
+    .card-actions { display: flex; align-items: center; gap: 12px; font-size: 13px; cursor: pointer; }
+    .heart-btn.liked { color: #DC2626; }
+
+    .comments-container {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #EEEEEE;
+      display: flex;
+      gap: 8px;
+    }
+    .comments-container input { flex: 1; padding: 6px; font-size: 11px; border: 1px solid #CCCCCC; border-radius: 3px; }
+    .comments-container button { padding: 6px 12px; background: #333333; color: white; border: none; font-size: 11px; cursor: pointer; border-radius: 3px; }
+
+    /* PAGINAÇÃO */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      margin-top: 20px;
+    }
+    .page-btn {
+      padding: 5px 12px;
+      background-color: #FFFFFF;
+      border: 1px solid #CCCCCC;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+    .page-btn.active {
+      background-color: #483DAD;
+      color: #FFFFFF;
+      border-color: #483DAD;
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* POPUP DE LOGIN */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background-color: #FFFFFF;
+      border-radius: 4px;
+      padding: 20px;
+      width: 300px;
+      position: relative;
+    }
+    .modal-close { position: absolute; right: 12px; top: 10px; cursor: pointer; font-size: 16px; color: #666; }
+    .modal-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; color: #333; }
+    .modal-form-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+    .modal-form-group label { font-size: 11px; color: #555; margin-bottom: 4px; }
+    .modal-form-group input { padding: 8px; border: 1px solid #CCCCCC; font-size: 12px; border-radius: 3px; }
+    .modal-form-group input.error { border-color: #DC2626; }
+    
+    .modal-err-text { color: #DC2626; font-size: 11px; margin-bottom: 10px; display: none; }
+    
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+    .btn-modal-submit { background-color: #333333; color: #FFFFFF; border: none; padding: 6px 16px; font-size: 12px; cursor: pointer; border-radius: 3px; }
+    .btn-modal-cancel { background-color: transparent; border: 1px solid #333333; color: #333; padding: 6px 16px; font-size: 12px; cursor: pointer; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR (ESQUERDA) -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-avatar">🌱</div>
+      <div class="brand-title">EcoMove</div>
+
+      <div class="stats-box">
+        <div>
+          <div class="stat-val" id="stat-qtd-atividades">0</div>
+          <div class="stat-lbl">Qtd. Atividades</div>
+        </div>
+        <div>
+          <div class="stat-val" id="stat-total-co2">0.00</div>
+          <div class="stat-lbl">Qtd. CO₂ (kg)</div>
+        </div>
+      </div>
+
+      <button class="btn-atividade" id="btn-toggle-atividade" disabled onclick="toggleFormulario()">
+        📖 Atividade
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="footer-title">EcoMove</div>
+      <div class="social-links">
+        <span>Instagram</span>
+        <span>Twitter</span>
+        <span>TikTok</span>
+      </div>
+      <div class="copyright">Copyright-2024</div>
+    </div>
+  </aside>
+
+  <!-- MAIN (DIREITA) -->
+  <main class="main-area">
+    <header class="header-bar">
+      <button class="btn-login-header" id="btn-auth-header" onclick="handleAuthClick()">Login</button>
+    </header>
+
+    <nav class="filter-bar">
+      <button class="filter-btn active" onclick="filtrarAtividades('', this)">Todas</button>
+      <button class="filter-btn" onclick="filtrarAtividades('bicicleta', this)">Bicicleta</button>
+      <button class="filter-btn" onclick="filtrarAtividades('caminhada', this)">Caminhada</button>
+      <button class="filter-btn" onclick="filtrarAtividades('transporte público', this)">Transporte público</button>
+    </nav>
+
+    <div class="content-container">
+      <!-- FORMULÁRIO -->
+      <section class="form-activity-box" id="form-box">
+        <div class="form-title">Crie sua atividade</div>
+        
+        <div class="form-grid">
+          <div class="form-group" style="flex: 2;">
+            <label>Tipo de atividade</label>
+            <select id="inp-tipo">
+              <option value="">Selecione</option>
+              <option value="bicicleta">bicicleta</option>
+              <option value="caminhada">caminhada</option>
+              <option value="transporte público">transporte público</option>
+            </select>
+            <span class="error-msg" id="err-tipo">Campo obrigatório</span>
+          </div>
+
+          <div class="form-group">
+            <label>Distância (metros)</label>
+            <input type="number" id="inp-distancia" placeholder="Ex: 1000">
+            <span class="error-msg" id="err-distancia">Campo obrigatório</span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Duração (minutos)</label>
+            <input type="number" id="inp-duracao" placeholder="Ex: 30">
+            <span class="error-msg" id="err-duracao">Campo obrigatório</span>
+          </div>
+          <div class="form-group" style="justify-content: flex-end; align-items: flex-end;">
+            <button class="btn-create" onclick="criarNovaAtividade()">Criar Atividade</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEED LISTA -->
+      <section class="feed-list" id="feed-list-container"></section>
+
+      <!-- PAGINAÇÃO -->
+      <footer class="pagination" id="pagination-container"></footer>
+    </div>
+  </main>
+
+  <!-- MODAL LOGIN POPUP -->
+  <div class="modal-overlay" id="modal-login">
+    <div class="modal-content">
+      <span class="modal-close" onclick="fecharModalLogin()">✕</span>
+      <div class="modal-title">Login</div>
+
+      <div class="modal-err-text" id="modal-global-error">email ou senha incorreta</div>
+
+      <div class="modal-form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="seuemail@ecomove.com">
+        <span class="error-msg" id="err-login-email">email ou senha obrigatório</span>
+      </div>
+
+      <div class="modal-form-group">
+        <label>Senha</label>
+        <input type="password" id="login-senha" placeholder="******">
+        <span class="error-msg" id="err-login-senha">email ou senha obrigatório</span>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-submit" onclick="fazerLogin()">Login</button>
+        <button class="btn-modal-cancel" onclick="fecharModalLogin()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api';
+    let usuarioLogado = null;
+    let filtroAtual = '';
+    let paginaAtual = 1;
+    let totalPaginas = 1;
+    const ITENS_POR_PAGINA = 4;
+
+    // MASSA DE DADOS INICIAL PARA TESTE AUTOMÁTICO
+    let atividades = [
+      { id: 1, usuario_nome: 'João Silva', tipo: 'caminhada', distancia_metros: 2000, duracao_minutos: 30, co2_kg: 0.44, likes: 3, comentarios: 1, usuario_curtiu: false, data_iso: '2026-08-19T09:15:00' },
+      { id: 2, usuario_nome: 'Maria Souza', tipo: 'bicicleta', distancia_metros: 12000, duracao_minutos: 45, co2_kg: 2.64, likes: 5, comentarios: 2, usuario_curtiu: false, data_iso: '2026-08-19T10:30:00' },
+      { id: 3, usuario_nome: 'Carlos Lima', tipo: 'transporte público', distancia_metros: 15000, duracao_minutos: 60, co2_kg: 1.80, likes: 1, comentarios: 0, usuario_curtiu: false, data_iso: '2026-08-19T11:00:00' },
+      { id: 4, usuario_nome: 'Ana Clara', tipo: 'caminhada', distancia_metros: 3500, duracao_minutos: 50, co2_kg: 0.77, likes: 4, comentarios: 1, usuario_curtiu: false, data_iso: '2026-08-19T14:20:00' },
+      { id: 5, usuario_nome: 'Pedro Alves', tipo: 'bicicleta', distancia_metros: 8000, duracao_minutos: 25, co2_kg: 1.76, likes: 2, comentarios: 0, usuario_curtiu: false, data_iso: '2026-08-19T15:00:00' }
+    ];
+
+    window.onload = () => {
+      atualizarEstatisticasSidebar();
+      renderizarFeed();
+    };
+
+    function verificarAutenticado() {
+      if (!usuarioLogado) {
+        abrirModalLogin();
+        return false;
+      }
+      return true;
+    }
+
+    function atualizarEstatisticasSidebar() {
+      const totalCo2 = atividades.reduce((acc, cur) => acc + (cur.co2_kg || 0), 0);
+      document.getElementById('stat-qtd-atividades').innerText = atividades.length;
+      document.getElementById('stat-total-co2').innerText = totalCo2.toFixed(2);
+    }
+
+    /* MODAL DE LOGIN */
+    function abrirModalLogin() {
+      limparErrosLogin();
+      document.getElementById('modal-login').style.display = 'flex';
+    }
+
+    function fecharModalLogin() {
+      document.getElementById('modal-login').style.display = 'none';
+      limparErrosLogin();
+    }
+
+    function limparErrosLogin() {
+      document.getElementById('login-email').classList.remove('error');
+      document.getElementById('login-senha').classList.remove('error');
+      document.getElementById('err-login-email').style.display = 'none';
+      document.getElementById('err-login-senha').style.display = 'none';
+      document.getElementById('modal-global-error').style.display = 'none';
+    }
+
+    function handleAuthClick() {
+      if (usuarioLogado) {
+        // LOGOUT
+        usuarioLogado = null;
+        document.getElementById('btn-auth-header').innerText = 'Login';
+        document.getElementById('btn-toggle-atividade').disabled = true;
+        document.getElementById('form-box').style.display = 'none';
+        renderizarFeed();
+      } else {
+        abrirModalLogin();
+      }
+    }
+
+    async function fazerLogin() {
+      limparErrosLogin();
+      const emailEl = document.getElementById('login-email');
+      const senhaEl = document.getElementById('login-senha');
+      const email = emailEl.value.trim();
+      const senha = senhaEl.value.trim();
+
+      if (!email || !senha) {
+        if (!email) { emailEl.classList.add('error'); document.getElementById('err-login-email').style.display = 'block'; }
+        if (!senha) { senhaEl.classList.add('error'); document.getElementById('err-login-senha').style.display = 'block'; }
+        return;
+      }
+
+      // Tenta login na API, se falhar/desconectado usa simulação local com as credenciais
+      try {
+        const res = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha })
+        });
+        
+        if (res.ok) {
+          const data = await res.json();
+          usuarioLogado = data.usuario;
+        } else {
+          // Erro de credencial
+          emailEl.classList.add('error');
+          senhaEl.classList.add('error');
+          document.getElementById('modal-global-error').style.display = 'block';
+          return;
+        }
+      } catch (e) {
+        // Modode teste local caso a API não esteja rodando no terminal
+        usuarioLogado = { id: 1, nome: 'Usuário Teste', email: email };
+      }
+
+      fecharModalLogin();
+      document.getElementById('btn-auth-header').innerText = 'Logout';
+      document.getElementById('btn-toggle-atividade').disabled = false;
+      renderizarFeed();
+    }
+
+    /* FORMULÁRIO E FEED */
+    function toggleFormulario() {
+      if (!verificarAutenticado()) return;
+      const box = document.getElementById('form-box');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function filtrarAtividades(tipo, btnEl) {
+      if (!verificarAutenticado()) return;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      filtroAtual = tipo;
+      paginaAtual = 1;
+      renderizarFeed();
+    }
+
+    function renderizarFeed() {
+      const container = document.getElementById('feed-list-container');
+      container.innerHTML = '';
+
+      let filtradas = atividades;
+      if (filtroAtual) {
+        filtradas = atividades.filter(a => a.tipo.toLowerCase() === filtroAtual.toLowerCase());
+      }
+
+      totalPaginas = Math.ceil(filtradas.length / ITENS_POR_PAGINA) || 1;
+      if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+      const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+      const itensExibidos = filtradas.slice(inicio, inicio + ITENS_POR_PAGINA);
+
+      itensExibidos.forEach(act => {
+        const km = (act.distancia_metros / 1000).toFixed(act.distancia_metros % 1000 === 0 ? 0 : 2);
+        
+        let durStr = `${act.duracao_minutos} min`;
+        if (act.duracao_minutos >= 60) {
+          durStr = `${(act.duracao_minutos / 60).toFixed(1)} h`;
+        }
+
+        const d = new Date(act.data_iso || Date.now());
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mes = String(d.getMonth() + 1).padStart(2, '0');
+        const yy = String(d.getFullYear()).slice(-2);
+        const dataFormatada = `${hh}:${mm} - ${dd}/${mes}/${yy}`;
+
+        const card = document.createElement('div');
+        card.className = 'activity-card';
+        card.innerHTML = `
+          <div class="card-title">${act.tipo}</div>
+          <div class="card-date">${dataFormatada}</div>
+          <div class="card-body">
+            <div class="user-info">
+              <div class="user-avatar">👤</div>
+              <div class="user-name">${act.usuario_nome}</div>
+            </div>
+            <div class="activity-metrics">
+              <div>
+                <div class="metric-val">${km} km</div>
+                <div class="metric-lbl">Distância</div>
+              </div>
+              <div>
+                <div class="metric-val">${durStr}</div>
+                <div class="metric-lbl">Duração</div>
+              </div>
+              <div>
+                <div class="metric-val">${(act.co2_kg || 0).toFixed(2)} kg</div>
+                <div class="metric-lbl">CO₂ Evitado</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <span class="heart-btn ${act.usuario_curtiu ? 'liked' : ''}" onclick="curtirAtividade(${act.id})">
+                ♥ ${act.likes || 0}
+              </span>
+              <span onclick="toggleComentario(${act.id})">
+                💬 ${act.comentarios || 0}
+              </span>
+            </div>
+          </div>
+          <div class="comments-container" id="comment-box-${act.id}" style="display:none;">
+            <input type="text" id="comment-input-${act.id}" placeholder="Escreva um comentário...">
+            <button onclick="enviarComentario(${act.id})">Enviar</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      renderizarPaginacao();
+    }
+
+    function criarNovaAtividade() {
+      if (!verificarAutenticado()) return;
+
+      const tipoEl = document.getElementById('inp-tipo');
+      const distEl = document.getElementById('inp-distancia');
+      const durEl = document.getElementById('inp-duracao');
+
+      let valido = true;
+      if (!tipoEl.value) { tipoEl.classList.add('error'); document.getElementById('err-tipo').style.display = 'block'; valido = false; }
+      else { tipoEl.classList.remove('error'); document.getElementById('err-tipo').style.display = 'none'; }
+
+      if (!distEl.value) { distEl.classList.add('error'); document.getElementById('err-distancia').style.display = 'block'; valido = false; }
+      else { distEl.classList.remove('error'); document.getElementById('err-distancia').style.display = 'none'; }
+
+      if (!durEl.value) { durEl.classList.add('error'); document.getElementById('err-duracao').style.display = 'block'; valido = false; }
+      else { durEl.classList.remove('error'); document.getElementById('err-duracao').style.display = 'none'; }
+
+      if (!valido) return;
+
+      const dist = parseInt(distEl.value);
+      const dur = parseInt(durEl.value);
+      const co2 = (dist / 1000) * 0.22; // Cálculo aproximado para teste
+
+      const nova = {
+        id: Date.now(),
+        usuario_nome: usuarioLogado.nome,
+        tipo: tipoEl.value,
+        distancia_metros: dist,
+        duracao_minutos: dur,
+        co2_kg: co2,
+        likes: 0,
+        comentarios: 0,
+        usuario_curtiu: false,
+        data_iso: new Date().toISOString()
+      };
+
+      atividades.unshift(nova);
+      tipoEl.value = '';
+      distEl.value = '';
+      durEl.value = '';
+      toggleFormulario();
+      atualizarEstatisticasSidebar();
+      renderizarFeed();
+    }
+
+    function curtirAtividade(id) {
+      if (!verificarAutenticado()) return;
+      const act = atividades.find(a => a.id === id);
+      if (act) {
+        if (act.usuario_curtiu) {
+          act.likes--;
+          act.usuario_curtiu = false;
+        } else {
+          act.likes++;
+          act.usuario_curtiu = true;
+        }
+        renderizarFeed();
+      }
+    }
+
+    function toggleComentario(id) {
+      if (!verificarAutenticado()) return;
+      const box = document.getElementById(`comment-box-${id}`);
+      box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function enviarComentario(id) {
+      if (!verificarAutenticado()) return;
+      const inp = document.getElementById(`comment-input-${id}`);
+      if (!inp.value.trim()) return;
+
+      const act = atividades.find(a => a.id === id);
+      if (act) {
+        act.comentarios++;
+        inp.value = '';
+        toggleComentario(id);
+        renderizarFeed();
+      }
+    }
+
+    function renderizarPaginacao() {
+      const container = document.getElementById('pagination-container');
+      container.innerHTML = '';
+
+      const btnPrimeira = document.createElement('button');
+      btnPrimeira.className = 'page-btn';
+      btnPrimeira.innerText = 'Primeira';
+      btnPrimeira.disabled = paginaAtual === 1;
+      btnPrimeira.onclick = () => mudarPagina(1);
+      container.appendChild(btnPrimeira);
+
+      const btnAnterior = document.createElement('button');
+      btnAnterior.className = 'page-btn';
+      btnAnterior.innerText = 'Anterior';
+      btnAnterior.disabled = paginaAtual === 1;
+      btnAnterior.onclick = () => mudarPagina(paginaAtual - 1);
+      container.appendChild(btnAnterior);
+
+      for (let i = 1; i <= totalPaginas; i++) {
+        const btnPage = document.createElement('button');
+        btnPage.className = `page-btn ${i === paginaAtual ? 'active' : ''}`;
+        btnPage.innerText = i;
+        btnPage.onclick = () => mudarPagina(i);
+        container.appendChild(btnPage);
+      }
+
+      const btnProxima = document.createElement('button');
+      btnProxima.className = 'page-btn';
+      btnProxima.innerText = 'Próxima';
+      btnProxima.disabled = paginaAtual === totalPaginas;
+      btnProxima.onclick = () => mudarPagina(paginaAtual + 1);
+      container.appendChild(btnProxima);
+
+      const btnUltima = document.createElement('button');
+      btnUltima.className = 'page-btn';
+      btnUltima.innerText = 'Última';
+      btnUltima.disabled = paginaAtual === totalPaginas;
+      btnUltima.onclick = () => mudarPagina(totalPaginas);
+      container.appendChild(btnUltima);
+    }
+
+    function mudarPagina(p) {
+      if (!verificarAutenticado()) return;
+      if (p < 1 || p > totalPaginas) return;
+      paginaAtual = p;
+      renderizarFeed();
+    }
+  </script>
+</body>
+</html>
